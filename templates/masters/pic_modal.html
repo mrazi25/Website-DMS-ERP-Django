@@ -1,0 +1,47 @@
+<div class="modal fade" id="picModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form id="picForm" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" id="pic_id">
+
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="picModalTitle">Add PIC</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="mb-2">
+                        <label>Name</label>
+                        <input type="text" id="pic_name" class="form-control" required>
+                    </div>
+
+                    <div class="mb-2">
+                        <label>Phone</label>
+                        <input type="text" id="pic_phone" class="form-control" required>
+                    </div>
+
+                    <div class="mb-2">
+                        <label>Email</label>
+                        <input type="email" id="pic_email" class="form-control">
+                    </div>
+
+                    <div class="mb-2">
+                        <label>Position</label>
+                        <input type="text" id="pic_position" class="form-control">
+                    </div>
+                    
+                    <div class="mb-2">
+                        <label>Tanda Tangan (PNG/JPG)</label>
+                        <input type="file" id="pic_signature" class="form-control" accept="image/*">
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-primary" type="submit">Save</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

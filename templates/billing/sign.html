@@ -1,0 +1,35 @@
+<form method="post">
+    {% csrf_token %}
+    <input type="text" name="signer_name" placeholder="Nama" required>
+    <input type="text" name="signer_position" placeholder="Jabatan" required>
+
+    <canvas id="signature-pad" width="400" height="200" style="border:1px solid #000"></canvas>
+    <input type="hidden" name="signature" id="signature-input">
+
+    <button type="submit">Sign</button>
+</form>
+
+<script>
+const canvas = document.getElementById("signature-pad");
+const ctx = canvas.getContext("2d");
+let drawing = false;
+
+canvas.addEventListener("mousedown", () => drawing = true);
+canvas.addEventListener("mouseup", () => drawing = false);
+canvas.addEventListener("mousemove", draw);
+
+function draw(e) {
+    if (!drawing) return;
+    ctx.lineWidth = 2;
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "black";
+    ctx.lineTo(e.offsetX, e.offsetY);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(e.offsetX, e.offsetY);
+}
+
+document.querySelector("form").addEventListener("submit", function () {
+    document.getElementById("signature-input").value = canvas.toDataURL();
+});
+</script>

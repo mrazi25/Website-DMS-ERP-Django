@@ -1,0 +1,79 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  font-family: "Segoe UI", sans-serif;
+}
+
+/* .sidebar {
+  min-height: 100vh;
+  background: #1f2937;
+}
+
+.sidebar .nav-link {
+  padding: 10px 20px;
+  font-size: 14px;
+}
+.sidebar .nav-link.active {
+  background: #cb1a0b;
+  font-weight: 500;
+} */
+.sidebar {
+  width: 240px;
+  min-height: 100vh;
+  background: #071974;
+  transition: transform 0.3s ease, width 0.3s ease;
+}
+
+/* Mobile: hidden by default */
+@media (max-width: 767px) {
+  .sidebar {
+    position: fixed;
+    top: 56px; /* height navbar */
+    left: 0;
+    transform: translateX(-100%);
+    z-index: 1040;
+  }
+
+  .sidebar.show {
+    transform: translateX(0);
+  }
+}
+
+/* Sidebar links */
+.sidebar .nav-link {
+  color: #e5e7eb;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sidebar .nav-link:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.sidebar.mini {
+  width: 72px;
+}
+
+.sidebar.mini .label {
+  display: none;
+}
+
+.sidebar .icon {
+  font-size: 18px;
+  width: 24px;
+  text-align: center;
+}
+
+/* Content shift */
+.main-content {
+  margin-left: 240px;
+  transition: margin-left 0.3s ease;
+}
+
+.sidebar.mini ~ .main-content {
+  margin-left: 72px;
+}

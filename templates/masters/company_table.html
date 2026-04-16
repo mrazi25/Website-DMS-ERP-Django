@@ -1,0 +1,65 @@
+<div id="companyTableWrapper">
+
+    <div class="d-flex justify-content-between mb-3">
+        <h5>Company</h5>
+        <button class="btn btn-danger btn-sm" onclick="openCompanyCreateModal()">
+            + Add Company
+        </button>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" id="companyTable">
+            <thead class="table-light small text-uppercase">
+                <tr>
+                    <th style="width:50px">#</th>
+                    <th>Code</th>
+                    <th>Name</th>
+                    <th>Acronym</th>
+                    <th>Phone</th>
+                    <th>Address</th>
+                    <th class="text-end" style="width:160px">Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for c in companies %}
+                <tr id="company-row-{{ c.id }}">
+                    <td class="text-muted">{{ forloop.counter }}</td>
+
+                    <td>
+                        <span class="badge bg-primary-subtle text-primary border">
+                            {{ c.code }}
+                        </span>
+                    </td>
+
+                    <td class="fw-medium">{{ c.name }}</td>
+                    <td class="fw-medium">{{ c.acronym }}</td>
+                    <td class="text-muted">{{ c.phone }}</td>
+                    <td class="text-muted">{{ c.address }}</td>
+
+                    <td class="text-end">
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-warning"
+                                onclick="openCompanyEditModal('{{ c.id }}','{{ c.code }}','{{ c.name }}','{{ c.phone }}','{{ c.address|default:'' }}')">
+                                Edit
+                            </button>
+                            <button class="btn btn-outline-danger" onclick="deleteCompany('{{ c.id }}')">
+                                Delete
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">
+                        No company found
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% include "masters/company_modal.html" %}

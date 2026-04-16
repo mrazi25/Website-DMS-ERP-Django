@@ -1,0 +1,831 @@
+{% extends "base/base.html" %}
+{% load humanize %}
+{% block title %}Quotation {{ quotation.quotation_no }} | DMS{% endblock %}
+
+{% block content %}
+<style>
+.modal-body iframe {
+height: calc(100vh - 200px);
+}
+.success-checkmark {
+    font-size: 60px;
+    color: #28a745;
+    animation: pop 0.4s ease;
+}
+
+@keyframes pop {
+    0% { transform: scale(0.3); opacity:0 }
+    100% { transform: scale(1); opacity:1 }
+}
+</style>
+
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-xl-9 col-lg-10 col-md-11">
+
+            <!-- ================= HEADER ================= -->
+            <div class="d-flex justify-content-between align-items-start mb-4">
+                <div>
+                    <h4 class="fw-semibold mb-1">
+                        Quotation {{ quotation.quotation_no }}
+                    </h4>
+                    <p class="text-muted mb-0">
+                        Penawaran Aneka Perbaikan
+                    </p>
+                </div>
+
+                <div class="d-flex gap-2">
+                
+                    <a href="{% url 'quotation-aneka-perbaikan-update' quotation.id quotation.slug %}" class="btn btn-outline-secondary" title="Edit">
+                        <i class="bi bi-pencil"></i>
+                    </a>
+                
+                    <button id="exportPdfBtn" class="btn btn-danger" title="Export PDF">
+                        <i class="bi bi-file-earmark-pdf"></i>
+                    </button>
+                
+                    <!-- <button id="previewPdfBtn" class="btn btn-outline-danger {% if not quotation.pdf_url %}d-none{% endif %}"
+                        data-bs-toggle="modal" data-bs-target="#pdfPreviewModal" title="Preview PDF">
+                        <i class="bi bi-eye"></i>
+                    </button> -->
+                
+                    {% if quotation.files.all %}
+                    <a href="{% url 'quotation-aneka-perbaikan-send' quotation.id quotation.slug %}" target="_blank" class="btn btn-success">
+                        <i class="bi bi-whatsapp"></i>
+                    </a>
+
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#uploadAccModal" title="Upload ACC">
+                        <i class="bi bi-cloud-upload"></i>
+                    </button>
+
+                        {% if quotation.status == "approved" %}
+                        <button class="btn btn-outline-success" data-bs-toggle="modal" data-bs-target="#invoiceModal" title="Buat Invoice">
+                            <i class="bi bi-receipt"></i>
+                        </button>
+                        {% endif %}
+                    {% endif %}
+                
+                </div>
+            </div>
+
+            <!-- ================= QUOTATION INFO ================= -->
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white fw-semibold">
+                    Informasi Quotation
+                </div>
+
+                <div class="card-body">
+                    <div class="row g-3">
+
+                        <div class="col-md-4">
+                            <small class="text-muted">Client</small>
+                            <div class="fw-medium">
+                                {{ quotation.client }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <small class="text-muted">Tanggal</small>
+                            <div class="fw-medium">
+                                {{ quotation.date|date:"d M Y" }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <small class="text-muted">Status</small>
+                            <div>
+                                <span class="badge
+                                    {% if quotation.status == 'draft' %}bg-secondary
+                                    {% elif quotation.status == 'sent' %}bg-primary
+                                    {% elif quotation.status == 'approved' %}bg-success
+                                    {% else %}bg-danger{% endif %}">
+                                    {{ quotation.get_status_display }}
+                                </span>
+                            </div>
+                        </div>
+
+                        {% if quotation.notes %}
+                        <div class="col-12">
+                            <small class="text-muted">Catatan</small>
+                            <div class="fw-medium">
+                                {{ quotation.notes }}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= COMPONENT LIST ================= -->
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white fw-semibold">
+                    Detail Pekerjaan
+                </div>
+
+                <div class="card-body p-0">
+
+                    <div class="table-responsive">
+                        <table class="table table-bordered align-middle mb-0">
+                            <thead class="table-light text-uppercase small">
+                                <tr>
+                                    <th style="width:20%">Nama Toko</th>
+                                    <th>Deskripsi Pekerjaan</th>
+                                    <th style="width:15%">Harga</th>
+                                    <th style="width:15%">Gambar</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for item in components %}
+                                <tr>
+                                    <td class="fw-medium">
+                                        {{ item.nama_toko }}
+                                    </td>
+
+                                    <td>
+                                        {{ item.deskripsi_pekerjaan|linebreaksbr }}
+                                    </td>
+
+                                    <td class="fw-medium text-end">
+                                        Rp{{ item.harga|floatformat:0|intcomma }}
+                                    </td>
+
+                                    <td class="text-center">
+                                        {% if item.gambar %}
+                                        <img src="{{ item.gambar.url }}" class="img-fluid rounded"
+                                            style="max-height:80px">
+                                        {% else %}
+                                        <span class="text-muted small">
+                                            —
+                                        </span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ================= FILE TERKAIT ================= -->
+            <div class="card shadow-sm border-0 mb-4">
+            
+                <div class="card-header bg-white fw-semibold">
+                    File Terkait
+                </div>
+            
+                <div class="card-body p-0">
+            
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+            
+                            <thead class="table-light text-uppercase small">
+                                <tr>
+                                    <th style="width:30%">Nama File</th>
+                                    <th style="width:20%">Jenis</th>
+                                    <th style="width:20%">Tanggal</th>
+                                    <th style="width:30%" class="text-end">Aksi</th>
+                                </tr>
+                            </thead>
+            
+                            <tbody>
+                            
+                                {% for file in quotation.files.all %}
+                            
+                                <tr>
+                                    <!-- FILE NAME -->
+                                    <td class="fw-medium">
+                                        {{ file.file_name }}
+                                    </td>
+                            
+                                    <!-- FILE TYPE -->
+                                    <td>
+                            
+                                        {% if file.file_type == "quotation" %}
+                                        <span class="badge bg-danger">
+                                            Quotation
+                                        </span>
+                            
+                                        {% elif file.file_type == "acc" %}
+                                        <span class="badge bg-success">
+                                            ACC Client
+                                        </span>
+                            
+                                        {% elif file.file_type == "invoice" %}
+                                        <span class="badge bg-primary">
+                                            Invoice
+                                        </span>
+                                        {% endif %}
+                            
+                                    </td>
+                            
+                                    <!-- DATE -->
+                                    <td>
+                                        {{ file.uploaded_at|date:"d M Y" }}
+                                    </td>
+                            
+                                    <!-- ACTION -->
+                                    <td class="text-end">
+                            
+                                        <!-- PREVIEW -->
+                                        <button class="btn btn-sm btn-outline-secondary preview-file-btn" data-url="{{ file.file_url }}"
+                                            data-name="{{ file.file_name }}" data-type="{{ file.file_type }}" data-bs-toggle="modal"
+                                            data-bs-target="#pdfPreviewModal">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                            
+                                        <!-- DELETE -->
+                                        <button class="btn btn-sm btn-danger delete-file-btn" data-file-id="{{ file.id }}"
+                                            data-quotation-id="{{ quotation.id }}" data-quotation-slug="{{ quotation.slug }}">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                            
+                                    </td>
+                            
+                                </tr>
+                            
+                                {% empty %}
+                            
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-3">
+                                        Belum ada file
+                                    </td>
+                                </tr>
+                            
+                                {% endfor %}
+                            
+                            </tbody>
+
+            
+                        </table>
+                    </div>
+            
+                </div>
+            
+            </div>
+
+            <!-- ================= TOTAL ================= -->
+            <div class="d-flex justify-content-end">
+                <div class="text-end">
+                    <small class="text-muted">Total Penawaran</small>
+                    <div class="fs-3 fw-semibold text-danger">
+                        Rp{{ quotation.total_amount|floatformat:0|intcomma }}
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="pdfPreviewModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title" id="pdfPreviewTitle">
+                    Preview File
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body p-0">
+
+                <iframe id="pdfPreviewFrame" width="100%" height="800" style="border:none;">
+                </iframe>
+
+                <div id="pdfEmptyState" class="p-4 text-center text-muted d-none">
+                    File tidak tersedia.
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+                <a href="#" id="openPdfTab" target="_blank" class="btn btn-outline-secondary d-none">
+                    Open in New Tab
+                </a>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    Close
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="uploadAccModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <form id="uploadAccForm" method="POST" action="{% url 'quotation-upload-acc' quotation.id quotation.slug %}"
+                enctype="multipart/form-data">
+
+                {% csrf_token %}
+
+                <div class="modal-header">
+                    <h5 class="modal-title">Upload Accepted Quotation</h5>
+
+                    <button type="button" class="btn-close" data-bs-dismiss="modal">
+                    </button>
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="mb-3">
+                        <label class="form-label">Pilih Dokumen ACC</label>
+
+                        <input type="file" name="accepted_document" class="form-control" accept=".pdf,.jpg,.jpeg,.png"
+                            required>
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+
+                    <button type="submit" class="btn btn-success">
+                        Upload
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="loadingModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-body text-center py-5">
+                <div class="spinner-border text-danger mb-3" role="status"></div>
+                <div class="fw-semibold">
+                    Sedang membuat PDF…
+                </div>
+                <small class="text-muted">
+                    Mohon tunggu, proses ini memerlukan beberapa detik
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="successModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content text-center p-4">
+
+            <div class="mb-3">
+                <div class="success-checkmark">
+                    ✓
+                </div>
+            </div>
+
+            <h5>PDF berhasil dibuat</h5>
+            <p class="text-muted">Silakan klik tombol Preview untuk melihat file.</p>
+
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="deleteFileModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Hapus Dokumen</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                Apakah Anda yakin ingin menghapus dokumen ini?
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">
+                    Batal
+                </button>
+
+                <button id="confirmDeleteBtn" class="btn btn-danger">
+                    Hapus
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="invoiceModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <form method="POST" action="{% url 'invoice-create' quotation.id quotation.slug %}">
+            {% csrf_token %}
+
+            <div class="modal-content">
+
+                <!-- HEADER -->
+                <div class="modal-header">
+                    <h5 class="modal-title">Buat Invoice</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <!-- BODY -->
+                <div class="modal-body">
+
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle">
+                            <thead>
+                                <tr>
+                                    <th width="40">#</th>
+                                    <th>Toko</th>
+                                    <th>Deskripsi</th>
+                                    <th class="text-end">Harga</th>
+                                    <th class="text-end">Harga Accepted</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+
+                                {% for c in quotation.aneka_components.all %}
+                                <tr class="{% if c.invoice %}table-secondary{% endif %}">
+
+                                    <!-- CHECKBOX -->
+                                    <td>
+                                        <input type="checkbox" name="components" value="{{ c.id }}"
+                                            class="component-checkbox" data-harga="{{ c.harga }}" {% if c.invoice %}disabled{% endif %}>
+                                    </td>
+
+                                    <!-- DATA -->
+                                    <td>{{ c.nama_toko }}</td>
+
+                                    <td>{{ c.deskripsi_pekerjaan }}</td>
+
+                                    <!-- HARGA -->
+                                    <td class="text-end">
+                                        Rp{{ c.harga|floatformat:0 }}
+                                    </td>
+
+                                    <!-- HARGA ACCEPTED -->
+                                    <td class="text-end">
+                                        <input type="number" name="harga_accepted_{{ c.id }}" value="{{ c.harga }}"
+                                            class="form-control form-control-sm text-end harga-accepted"
+                                            data-id="{{ c.id }}" {% if c.invoice %} disabled {% endif %}>
+                                    </td>
+
+                                </tr>
+                                {% endfor %}
+
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- PENYESUAIAN -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label">Penyesuaian (Rp)</label>
+                            <input type="number" name="adjustment_amount" class="form-control" value="0">
+                        </div>
+                    </div>
+
+                    <small class="text-muted">
+                        * Component yang sudah di-invoice tidak bisa dipilih
+                    </small>
+
+                    <!-- TOTAL -->
+                    <div class="mt-3 text-end">
+                        <h5>Total: <span id="totalInvoice">Rp0</span></h5>
+                    </div>
+
+                </div>
+
+                <!-- FOOTER -->
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success">
+                        Create Invoice
+                    </button>
+                </div>
+
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (function () {
+
+        // =========================
+        // CSRF HELPER
+        // =========================
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie) {
+                document.cookie.split(";").forEach(cookie => {
+                    cookie = cookie.trim();
+                    if (cookie.startsWith(name + "=")) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    }
+                });
+            }
+            return cookieValue;
+        }
+
+        // =========================
+        // INIT
+        // =========================
+        document.addEventListener("DOMContentLoaded", function () {
+
+            // =========================
+            // ELEMENTS
+            // =========================
+            const exportBtn = document.getElementById("exportPdfBtn");
+            const iframe = document.getElementById("pdfPreviewFrame");
+            const openBtn = document.getElementById("openPdfTab");
+            const emptyState = document.getElementById("pdfEmptyState");
+            const title = document.getElementById("pdfPreviewTitle");
+
+            const loadingModalEl = document.getElementById("loadingModal");
+            const successModalEl = document.getElementById("successModal");
+            const deleteModalEl = document.getElementById("deleteFileModal");
+
+            const loadingModal = loadingModalEl ? new bootstrap.Modal(loadingModalEl) : null;
+            const successModal = successModalEl ? new bootstrap.Modal(successModalEl) : null;
+            const deleteModal = deleteModalEl ? new bootstrap.Modal(deleteModalEl) : null;
+
+            let deleteFileId = null;
+            let deleteRow = null;
+
+            // =========================
+            // EXPORT PDF
+            // =========================
+            if (exportBtn) {
+                exportBtn.addEventListener("click", async () => {
+
+                    loadingModal?.show();
+                    exportBtn.disabled = true;
+
+                    try {
+
+                        const response = await fetch(
+                            "{% url 'quotation-aneka-perbaikan-pdf' quotation.id quotation.slug %}",
+                            {
+                                method: "POST",
+                                headers: {
+                                    "X-CSRFToken": getCookie("csrftoken")
+                                }
+                            }
+                        );
+
+                        const data = await response.json();
+
+                        if (!response.ok || !data.pdf_url) {
+                            throw new Error(data?.error || "PDF gagal dibuat");
+                        }
+
+                        loadingModal?.hide();
+                        successModal?.show();
+
+                        // reload agar file muncul di table
+                        setTimeout(() => location.reload(), 1200);
+
+                    } catch (err) {
+
+                        loadingModal?.hide();
+
+                        alert(
+                            "Gagal membuat PDF.\n\n" +
+                            (err.message || "Terjadi kesalahan server.")
+                        );
+
+                    } finally {
+
+                        exportBtn.disabled = false;
+
+                    }
+
+                });
+            }
+
+            // =========================
+            // PREVIEW FILE (ALL TYPES)
+            // =========================
+            document.querySelectorAll(".preview-file-btn").forEach(btn => {
+
+                btn.addEventListener("click", function () {
+
+                    let url = this.dataset.url;
+                    const name = this.dataset.name;
+
+                    if (title) {
+                        title.innerText = name || "Preview File";
+                    }
+
+                    if (!url) {
+                        iframe?.classList.add("d-none");
+                        emptyState?.classList.remove("d-none");
+                        openBtn?.classList.add("d-none");
+                        return;
+                    }
+
+                    // Google Drive preview fix
+                    if (url.includes("/view")) {
+                        url = url.replace("/view", "/preview");
+                    }
+
+                    // IMAGE PREVIEW
+                    if (url.match(/\.(jpg|jpeg|png)$/i)) {
+
+                        iframe?.classList.add("d-none");
+
+                        if (emptyState) {
+                            emptyState.innerHTML = `<img src="${url}" class="img-fluid">`;
+                            emptyState.classList.remove("d-none");
+                        }
+
+                        openBtn.href = url;
+                        openBtn.classList.remove("d-none");
+
+                        return;
+                    }
+
+                    // PDF PREVIEW
+                    if (iframe) {
+                        iframe.src = url;
+                        iframe.classList.remove("d-none");
+                    }
+
+                    emptyState?.classList.add("d-none");
+
+                    if (openBtn) {
+                        openBtn.href = this.dataset.url;
+                        openBtn.classList.remove("d-none");
+                    }
+
+                });
+
+            });
+
+            // =========================
+            // UPLOAD ACC
+            // =========================
+            const form = document.getElementById("uploadAccForm");
+
+            if (form) {
+                form.addEventListener("submit", async function (e) {
+
+                    e.preventDefault();
+
+                    const formData = new FormData(form);
+                    const submitBtn = form.querySelector("button[type='submit']");
+
+                    submitBtn.disabled = true;
+                    submitBtn.innerText = "Uploading...";
+
+                    try {
+
+                        const response = await fetch(form.action, {
+                            method: "POST",
+                            body: formData,
+                            headers: {
+                                "X-CSRFToken": getCookie("csrftoken")
+                            }
+                        });
+
+                        const data = await response.json();
+
+                        if (!data.success) {
+                            throw new Error(data.error || "Upload gagal");
+                        }
+
+                        alert("ACC berhasil diupload");
+
+                        location.reload();
+
+                    } catch (err) {
+
+                        console.error(err);
+
+                        alert(
+                            "Upload gagal.\n\n" +
+                            (err.message || "Terjadi kesalahan")
+                        );
+
+                    } finally {
+
+                        submitBtn.disabled = false;
+                        submitBtn.innerText = "Upload";
+
+                    }
+
+                });
+            }
+
+            // =========================
+            // DELETE FILE (CLICK)
+            // =========================
+            document.querySelectorAll(".delete-file-btn").forEach(btn => {
+
+                btn.addEventListener("click", function () {
+
+                    deleteFileId = this.dataset.fileId;
+                    deleteQuotationId = this.dataset.quotationId;
+                    deleteQuotationSlug = this.dataset.quotationSlug;
+
+                    deleteRow = this.closest("tr");
+
+                    deleteModal?.show();
+
+                });
+
+            });
+
+            const confirmDeleteBtn = document.getElementById("confirmDeleteBtn");
+
+            if (confirmDeleteBtn) {
+
+                confirmDeleteBtn.addEventListener("click", async () => {
+
+                    if (!deleteFileId || !deleteQuotationId || !deleteQuotationSlug) return;
+
+                    try {
+
+                        const url = `/billing/quotation/${deleteQuotationId}/${deleteQuotationSlug}/file/${deleteFileId}/delete/`;
+
+                        const response = await fetch(url, {
+                            method: "POST",
+                            headers: {
+                                "X-CSRFToken": getCookie("csrftoken")
+                            }
+                        });
+
+                        const data = await response.json();
+
+                        if (!data.success) {
+                            throw new Error(data.error || "Delete gagal");
+                        }
+
+                        deleteRow?.remove();
+                        deleteModal?.hide();
+
+                    } catch (err) {
+
+                        console.error(err);
+
+                        alert(
+                            "Gagal menghapus file.\n\n" +
+                            (err.message || "Server error")
+                        );
+
+                    }
+
+                });
+
+            }
+
+        });
+
+    })();
+</script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const checkboxes = document.querySelectorAll(".component-checkbox");
+        const totalEl = document.getElementById("totalInvoice");
+
+        function formatRupiah(num) {
+            return "Rp" + num.toLocaleString("id-ID");
+        }
+
+        function calculateTotal() {
+            let total = 0;
+
+            checkboxes.forEach(cb => {
+                if (cb.checked) {
+                    const id = cb.value;
+                    const input = document.querySelector(`input[name="harga_accepted_${id}"]`);
+                    const harga = parseInt(input.value || 0);
+                    total += harga;
+                }
+            });
+
+            totalEl.innerText = formatRupiah(total);
+        }
+
+        checkboxes.forEach(cb => {
+            cb.addEventListener("change", calculateTotal);
+        });
+
+        document.querySelectorAll(".harga-accepted").forEach(input => {
+            input.addEventListener("input", calculateTotal);
+        });
+
+    });
+</script>
+{% endblock %}

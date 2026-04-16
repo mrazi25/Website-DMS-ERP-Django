@@ -1,0 +1,167 @@
+<style>
+    :root {
+        --dms-blue: #071974;
+        --dms-red: #cb1a0b;
+    }
+
+    .sidebar {
+        width: 240px;
+        min-height: 100vh;
+        transition: width 0.25s ease;
+        position: relative;
+    }
+
+    .bg-dms {
+        background-color: var(--dms-blue);
+    }
+
+    .sidebar.collapsed {
+        width: 80px;
+    }
+
+    .sidebar .nav-link {
+        color: rgba(255, 255, 255, 0.85);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 12px;
+        border-radius: 6px;
+        position: relative;
+    }
+
+    .sidebar .nav-link:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: #fff;
+    }
+
+    .sidebar .nav-link.active {
+        background: rgba(255, 255, 255, 0.15);
+        color: #fff;
+        border-left: 3px solid var(--dms-red);
+    }
+
+    .sidebar i {
+        font-size: 1.1rem;
+        min-width: 20px;
+        text-align: center;
+    }
+
+    .sidebar.collapsed .sidebar-text,
+    .sidebar.collapsed .sidebar-section {
+        display: none;
+    }
+
+    .sidebar.collapsed .nav-link {
+        justify-content: center;
+    }
+
+    /* Tooltip saat collapsed */
+    .sidebar.collapsed .nav-link::after {
+        content: attr(data-title);
+        position: absolute;
+        left: 85px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: rgba(0, 0, 0, 0.85);
+        color: #fff;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        opacity: 0;
+        pointer-events: none;
+        white-space: nowrap;
+        transition: 0.15s ease;
+    }
+
+    .sidebar.collapsed .nav-link:hover::after {
+        opacity: 1;
+    }
+</style>
+
+{% with request.resolver_match.url_name as url_name %}
+<div id="sidebar" class="d-flex flex-column flex-shrink-0 p-3 sidebar bg-dms">
+
+    <!-- TOGGLE -->
+    <button class="btn btn-sm btn-outline-light mb-3 d-flex align-items-center gap-2" onclick="toggleSidebar()">
+        <i class="bi bi-list"></i>
+        <span class="sidebar-text">Menu</span>
+    </button>
+
+    <ul class="nav nav-pills flex-column mb-auto">
+
+        <li class="nav-item text-uppercase text-muted small px-2 sidebar-section">
+            Main
+        </li>
+
+        <li class="nav-item">
+            <a href="{% url 'dashboard' %}" data-title="Dashboard"
+                class="nav-link {% if url_name == 'dashboard' %}active{% endif %}">
+                <i class="bi bi-house"></i>
+                <span class="sidebar-text">Dashboard</span>
+            </a>
+        </li>
+
+        <li class="nav-item text-uppercase text-muted small px-2 mt-3 sidebar-section">
+            Master Data
+        </li>
+
+        <li class="nav-item">
+            <a href="{% url 'client-list' %}" data-title="Clients"
+                class="nav-link {% if 'client' in url_name %}active{% endif %}">
+                <i class="bi bi-people"></i>
+                <span class="sidebar-text">Clients</span>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a href="{% url 'master-list' %}" data-title="Master Data"
+                class="nav-link {% if 'master' in url_name %}active{% endif %}">
+                <i class="bi bi-database"></i>
+                <span class="sidebar-text">Master Data</span>
+            </a>
+        </li>
+
+        <li class="nav-item text-uppercase text-muted small px-2 mt-3 sidebar-section">
+            Billing
+        </li>
+
+        <li class="nav-item">
+            <a href="{% url 'quotation-list' %}" data-title="Quotations"
+                class="nav-link {% if 'quotation' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="bi bi-receipt"></i>
+                <span class="sidebar-text">Quotations</span>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a href="{% url 'client-list' %}" data-title="Invoices"
+                class="nav-link {% if 'invoice' in url_name %}active{% endif %}">
+                <i class="bi bi-credit-card"></i>
+                <span class="sidebar-text">Invoices</span>
+            </a>
+        </li>
+
+    </ul>
+</div>
+{% endwith %}
+
+<script>
+    const SIDEBAR_KEY = 'dms_sidebar_collapsed';
+
+    function toggleSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        sidebar.classList.toggle('collapsed');
+
+        const isCollapsed = sidebar.classList.contains('collapsed');
+        localStorage.setItem(SIDEBAR_KEY, isCollapsed);
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const sidebar = document.getElementById('sidebar');
+        const isCollapsed = localStorage.getItem(SIDEBAR_KEY) === 'true';
+
+        if (isCollapsed) {
+            sidebar.classList.add('collapsed');
+        }
+    });
+</script>

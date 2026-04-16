@@ -1,0 +1,100 @@
+{% extends "base/base.html" %}
+{% block title %}{{ title }} | DMS{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-center align-items-start align-items-md-center"
+    style="min-height: calc(100vh - 120px);">
+
+    <div class="w-100" style="max-width: 720px;">
+
+        <!-- PAGE HEADER -->
+        <div class="mb-4 text-center">
+            <h4 class="fw-semibold mb-1">{{ title }}</h4>
+            <p class="text-muted mb-0">
+                Lengkapi informasi dengan benar
+            </p>
+        </div>
+
+        <!-- FORM CARD -->
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    <!-- fields -->
+                    <!-- NAME -->
+                    <div class="mb-3">
+                        {{ form.name.label_tag }}
+                        {{ form.name }}
+                        {% if form.name.errors %}
+                        <div class="invalid-feedback d-block">
+                            {{ form.name.errors|striptags }}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- PIC -->
+                    <div class="mb-3">
+                        {{ form.pic.label_tag }}
+                        {{ form.pic }}
+                        {% if form.pic.errors %}
+                        <div class="invalid-feedback d-block">
+                            {{ form.pic.errors|striptags }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- EMAIL -->
+                    <div class="mb-3">
+                        {{ form.email.label_tag }}
+                        {{ form.email }}
+                        {% if form.email.errors %}
+                        <div class="invalid-feedback d-block">
+                            {{ form.email.errors|striptags }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- PHONE -->
+                    <div class="mb-3">
+                        {{ form.phone.label_tag }}
+                        {{ form.phone }}
+                        {% if form.phone.errors %}
+                        <div class="invalid-feedback d-block">
+                            {{ form.phone.errors|striptags }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- ADDRESS (NEW) -->
+                    <div class="mb-3">
+                        {{ form.address.label_tag }}
+                        {{ form.address }}
+                        {% if form.address.errors %}
+                        <div class="invalid-feedback d-block">
+                            {{ form.address.errors|striptags }}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <a href="{% url 'client-list' %}" class="btn btn-outline-secondary btn-sm">
+                            Cancel
+                        </a>
+                        <button type="submit" class="btn btn-danger btn-sm">
+                            Save
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

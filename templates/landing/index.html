@@ -1,0 +1,491 @@
+{% extends "base/base_landing.html" %}
+{% load static %}
+{% block content %}
+    <!-- NAVBAR -->
+    <nav id="navbar" class="w-full bg-white/90 backdrop-blur-md shadow-md
+               fixed top-0 z-50
+               h-16 md:h-20
+               transition-transform duration-500 ease-in-out">
+
+        <div class="max-w-7xl mx-auto px-4 md:px-6
+                    h-full flex justify-between items-center">
+
+            <!-- Logo + Brand -->
+            <div class="flex items-center gap-3 min-w-0">
+
+                <img src="{% static 'img/dms-logo-background-removed.png' %}" alt="PT Dirga Makmur Sentosa" class="h-10 md:h-12 max-w-[48px] md:max-w-[56px]
+                            object-contain flex-shrink-0
+                            transition-transform duration-300 hover:scale-105" />
+
+                <!-- Full name (desktop) -->
+                <span class="hidden md:inline
+                             text-xl font-extrabold tracking-wide text-[#071974]
+                             whitespace-nowrap transition-colors duration-300 hover:text-[#cb1a0b]">
+                    PT Dirga Makmur Sentosa
+                </span>
+
+                <!-- Short name (mobile) -->
+                <span class="md:hidden
+                             text-base font-extrabold text-[#071974]">
+                    PT Dirga Makmur Sentosa
+                </span>
+
+            </div>
+
+            <!-- CTA -->
+            <a href="#contact" class="inline-flex items-center justify-center
+                      px-4 md:px-6 py-2 rounded-full
+                      text-xs md:text-sm font-medium text-white
+                      bg-[#cb1a0b]
+                      shadow-sm hover:bg-[#a11409]
+                      hover:shadow-md transition-all duration-300">
+
+                <span class="hidden sm:inline">Hubungi Kami</span>
+                <span class="sm:hidden">📞</span>
+            </a>
+
+        </div>
+    </nav>
+
+
+
+    <!-- HERO SECTION -->
+    <section class="relative h-[90vh] flex items-center justify-center text-center overflow-hidden">
+
+        <!-- Video -->
+        <video autoplay loop muted playsinline class="absolute top-0 left-0 w-full h-full object-cover">
+            <source src="{% static 'videos/hero.mp4' %}" type="video/mp4" />
+        </video>
+
+        <!-- Gradient overlay -->
+        <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/50 to-black/70"></div>
+
+        <!-- Content -->
+        <div class="relative z-10 max-w-4xl mx-auto px-6 text-white
+                    bg-black/30 backdrop-blur-md rounded-3xl py-12 shadow-2xl">
+
+            <h1 class="text-4xl md:text-5xl font-extrabold mb-6 leading-snug
+                       drop-shadow-[0_4px_14px_rgba(0,0,0,0.85)]
+                       fade-slide fade-delay-1">
+                Vendor profesional Pole Sign, Neon Sign, Stiker, dan Renovasi
+            </h1>
+
+            <p class="text-lg text-gray-100 max-w-2xl mx-auto
+                      drop-shadow-[0_2px_10px_rgba(0,0,0,0.7)]
+                      fade-slide fade-delay-2">
+                PT Dirga Makmur Sentosa adalah salah satu vendor resmi PT Primafood International,
+                melayani perbaikan, pemasangan, dan renovasi media visual di seluruh
+                Jabodetabek dan Jawa Barat.
+            </p>
+
+            <a href="#contact" class="inline-block mt-10 px-10 py-4 text-lg rounded-full
+                      bg-[#cb1a0b] text-white shadow-xl
+                      hover:bg-[#a9150a] hover:scale-105 transition-all
+                      fade-slide fade-delay-3">
+                Dapatkan Penawaran
+            </a>
+
+        </div>
+
+    </section>
+
+
+
+
+    <!-- SERVICES -->
+    <section id="services" class="py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-6">
+
+            <!-- Title -->
+            <h2 class="text-3xl md:text-4xl font-extrabold text-center mb-4 text-[#071974]">
+                Layanan Profesional Kami
+            </h2>
+            <p class="text-center text-gray-600 mb-14 max-w-2xl mx-auto">
+                Kami menyediakan solusi visual & renovasi dengan standar profesional,
+                aman, dan berorientasi kualitas jangka panjang.
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+
+                <!-- CARD -->
+                <div class="group relative bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl
+                           hover:-translate-y-3 transition-all duration-500">
+
+                    <!-- Image -->
+                    <div class="relative h-52 overflow-hidden">
+                        <img src="{% static 'img/services/sign.jpeg' %}"
+                            class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
+                    </div>
+
+                    <!-- Content -->
+                    <div class="p-6">
+                        <h3 class="text-lg font-bold text-[#071974] mb-2">
+                            Pole Sign dan Neon Sign
+                        </h3>
+                        <p class="text-gray-600 text-sm mb-4">
+                            Instalasi, perawatan, perbaikan struktur, kelistrikan, dan estetika pole sign maupun neon
+                            sign.
+                        </p>
+
+                        <!-- Extra Info -->
+                        <span class="inline-block text-xs font-semibold text-[#cb1a0b]">
+                            ✔ Aman • ✔ Standar Industri
+                        </span>
+                    </div>
+                </div>
+
+                <!-- CARD -->
+                <div class="group relative bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl
+                           hover:-translate-y-3 transition-all duration-500">
+
+                    <div class="relative h-52 overflow-hidden">
+                        <img src="{% static 'img/services/renovasi.jpeg' %}"
+                            class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
+                    </div>
+
+                    <div class="p-6">
+                        <h3 class="text-lg font-bold text-[#071974] mb-2">
+                            Aneka Renovasi Outlet
+                        </h3>
+                        <p class="text-gray-600 text-sm mb-4">
+                            Perbaikan ringan, pengecatan, perapihan instalasi, dan perawatan outlet.
+                        </p>
+
+                        <span class="inline-block text-xs font-semibold text-[#cb1a0b]">
+                            ✔ Perbaikan • ✔ Maintenance
+                        </span>
+                    </div>
+                </div>
+
+                <!-- CARD -->
+                <div class="group relative bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl
+                           hover:-translate-y-3 transition-all duration-500">
+
+                    <div class="relative h-52 overflow-hidden">
+                        <img src="{% static 'img/services/stiker.jpeg' %}"
+                            class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
+                    </div>
+
+                    <div class="p-6">
+                        <h3 class="text-lg font-bold text-[#071974] mb-2">
+                            Pemasangan Stiker
+                        </h3>
+                        <p class="text-gray-600 text-sm mb-4">
+                            Branding stiker kaca, façade, menu display, dan interior.
+                        </p>
+
+                        <span class="inline-block text-xs font-semibold text-[#cb1a0b]">
+                            ✔ Branding • ✔ Presisi
+                        </span>
+                    </div>
+                </div>
+
+                <!-- CARD 4 – LAYANAN LAINNYA -->
+                <div class="group relative bg-gradient-to-br from-[#071974] to-[#0b1fa8]
+                           rounded-2xl shadow-xl hover:shadow-2xl
+                           hover:-translate-y-3 transition-all duration-500
+                           text-white flex flex-col justify-center p-8 text-center">
+
+                    <h3 class="text-xl font-bold mb-4">
+                        Renovasi & Layanan Lainnya
+                    </h3>
+
+                    <p class="text-sm text-gray-200 mb-6">
+                        Renovasi ringan, pengecatan, perapihan instalasi, perawatan signage,
+                        dan kebutuhan visual lainnya.
+                    </p>
+
+                    <a href="#contact" class="inline-block mx-auto px-6 py-3 rounded-full
+                              bg-white text-[#071974] font-semibold
+                              hover:bg-gray-100 transition-all">
+                        Konsultasi Layanan
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+
+
+
+
+    <!-- COVERAGE -->
+    <section id="coverage" class="py-14 md:py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 text-center">
+
+            <!-- Title -->
+            <h2 class="text-2xl md:text-3xl font-bold mb-5 md:mb-8 text-[#071974]">
+                Area Layanan
+            </h2>
+
+            <!-- Description -->
+            <p class="text-sm sm:text-base md:text-lg text-gray-600 mb-6 md:mb-10 max-w-3xl mx-auto">
+                PT DMS melayani area operasional di Jabodetabek dan Jawa Barat meliputi provinsi:
+                <strong>DKI Jakarta, Jawa Barat, dan Banten.</strong>
+            </p>
+
+            <!-- Region Buttons -->
+            <div class="flex flex-wrap justify-center gap-2 sm:gap-3 mb-6 md:mb-8">
+                <button class="coverage-badge px-4 sm:px-5 py-1.5 sm:py-2
+                           rounded-full text-xs sm:text-sm text-white
+                           bg-[#071974] shadow-md" data-region="IDJK">
+                    Jakarta
+                </button>
+
+                <button class="coverage-badge px-4 sm:px-5 py-1.5 sm:py-2
+                           rounded-full text-xs sm:text-sm text-white
+                           bg-[#071974] shadow-md" data-region="IDJB">
+                    Jawa Barat
+                </button>
+
+                <button class="coverage-badge px-4 sm:px-5 py-1.5 sm:py-2
+                           rounded-full text-xs sm:text-sm text-white
+                           bg-[#071974] shadow-md" data-region="IDBT">
+                    Banten
+                </button>
+            </div>
+
+            <!-- Map -->
+            <div class="w-full overflow-x-auto">
+                <div id="map-container" class="mx-auto w-full max-w-4xl relative
+                           h-[260px] sm:h-[320px] md:h-[400px]">
+                    <!-- SVG will load here -->
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+
+
+    <!-- CONTACT -->
+    <section id="contact" class="py-24 bg-gray-50">
+        <div class="max-w-4xl mx-auto px-6">
+
+            <div class="bg-white rounded-2xl shadow-xl p-10 md:p-14 text-center">
+
+                <h2 class="text-3xl md:text-4xl font-extrabold mb-4 text-[#071974]">
+                    Konsultasi & Penawaran Kerja Sama
+                </h2>
+
+                <p class="text-gray-600 mb-8 max-w-2xl mx-auto">
+                    Tim PT Dirga Makmur Sentosa siap membantu kebutuhan
+                    <strong>perbaikan signage, instalasi, branding visual, dan renovasi outlet</strong>
+                    perusahaan Anda dengan standar profesional.
+                </p>
+
+                <!-- Info Singkat -->
+                <div class="flex flex-col md:flex-row justify-center gap-6 mb-10 text-sm text-gray-700">
+                    <div class="flex items-center justify-center gap-2">
+                        <span class="text-[#cb1a0b] font-bold">✔</span> Vendor Korporat
+                    </div>
+                    <div class="flex items-center justify-center gap-2">
+                        <span class="text-[#cb1a0b] font-bold">✔</span> Area Jabodetabek & Jabar
+                    </div>
+                    <div class="flex items-center justify-center gap-2">
+                        <span class="text-[#cb1a0b] font-bold">✔</span> Respon Cepat
+                    </div>
+                </div>
+
+                <!-- CTA -->
+                <a href="https://wa.me/6288211174143?text=Halo%20PT%20Dirga%20Makmur%20Sentosa%2C%0ASaya%20ingin%20berkonsultasi%20terkait%20layanan%20perbaikan%20signage%2C%20instalasi%20neon%20sign%2C%20atau%20renovasi%20outlet.%0AMohon%20informasi%20lebih%20lanjut.%0ATerima%20kasih."
+                    target="_blank" class="inline-flex items-center gap-3 px-10 py-4 rounded-full text-lg font-semibold
+                           bg-[#25D366] text-white shadow-lg
+                           hover:bg-[#1ebe5b] hover:scale-[1.04]
+                           transition-all duration-300">
+
+                    <!-- WhatsApp Icon -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 fill-current" viewBox="0 0 24 24">
+                        <path
+                            d="M12.04 2C6.57 2 2.13 6.44 2.13 11.91c0 1.98.52 3.91 1.52 5.62L2 22l4.6-1.61a9.9 9.9 0 0 0 5.44 1.6c5.47 0 9.91-4.44 9.91-9.91C21.95 6.44 17.51 2 12.04 2zm5.67 14.15c-.24.68-1.39 1.29-1.94 1.36-.52.07-1.2.1-1.93-.12-.45-.14-1.03-.33-1.77-.65-3.12-1.35-5.16-4.49-5.31-4.69-.15-.2-1.26-1.68-1.26-3.21 0-1.53.8-2.29 1.08-2.6.28-.31.62-.39.83-.39.21 0 .42 0 .6.01.19.01.44-.07.69.53.25.6.85 2.07.92 2.22.07.15.12.33.02.53-.1.2-.15.33-.3.51-.15.18-.31.4-.45.54-.15.15-.3.31-.13.61.17.3.75 1.24 1.61 2.01 1.11.99 2.05 1.3 2.35 1.45.3.15.47.13.65-.08.18-.21.74-.86.94-1.16.2-.3.4-.25.68-.15.28.1 1.75.83 2.05.98.3.15.5.22.57.34.07.12.07.68-.17 1.36z" />
+                    </svg>
+
+                    Chat via WhatsApp
+                </a>
+
+            </div>
+        </div>
+    </section>
+
+
+
+    <!-- FOOTER -->
+    <footer class="py-10 bg-[#071974] text-gray-200 text-center">
+        <p class="text-sm">
+            © 2025 PT Dirga Makmur Sentosa. All Rights Reserved.
+        </p>
+    </footer>
+{% endblock %}
+
+<script>
+    // Load SVG peta
+    fetch("{% static 'img/mapidn.svg' %}")
+        .then(res => res.text())
+        .then(svg => {
+            document.getElementById("map-container").innerHTML = svg;
+
+            const badges = document.querySelectorAll(".coverage-badge");
+            const svgRoot = document.querySelector("#map-container svg");
+
+            // Tag semua path sebagai region
+            svgRoot.querySelectorAll("path").forEach(p => p.classList.add("region"));
+
+            badges.forEach(badge => {
+                const regionId = badge.dataset.region;
+                const regionEl = svgRoot.getElementById(regionId);
+
+                if (!regionEl) return;
+
+                //
+                // 1) HOVER BADGE → HIGHLIGHT + POPUP REGION
+                //
+                badge.addEventListener("mouseenter", () => {
+                    regionEl.classList.add("active-region");
+                    regionEl.style.fill = "#cb1a0b";
+                    badge.style.backgroundColor = "#cb1a0b";
+                });
+
+                badge.addEventListener("mouseleave", () => {
+                    regionEl.classList.remove("active-region");
+                    regionEl.style.fill = "";
+                    badge.style.backgroundColor = "#071974";
+                });
+
+                //
+                // 2) HOVER REGION → HIGHLIGHT + POPUP BADGE
+                //
+                regionEl.addEventListener("mouseenter", () => {
+                    regionEl.classList.add("active-region");
+                    badge.style.backgroundColor = "#cb1a0b";
+                });
+
+                regionEl.addEventListener("mouseleave", () => {
+                    regionEl.classList.remove("active-region");
+                    badge.style.backgroundColor = "#071974";
+                });
+            });
+        })
+        .catch(err => console.error("Failed to load map SVG:", err));
+
+    let lastScrollY = window.scrollY;
+    const navbar = document.getElementById("navbar");
+    const SCROLL_THRESHOLD = 80;
+
+    window.addEventListener("scroll", () => {
+        const currentScroll = window.scrollY;
+
+        if (currentScroll > lastScrollY && currentScroll > SCROLL_THRESHOLD) {
+            navbar.classList.add("navbar-hide");
+            navbar.classList.remove("navbar-show");
+        } else {
+            navbar.classList.remove("navbar-hide");
+            navbar.classList.add("navbar-show");
+        }
+
+        lastScrollY = currentScroll;
+    });
+
+
+
+</script>
+
+<style>
+    svg path {
+        fill: #d1d5db;
+    }
+
+    /* Semua region */
+    .region {
+        transform-box: fill-box;
+        transform-origin: center center;
+        transition:
+            transform 0.35s cubic-bezier(.25, .8, .25, 1),
+            fill 0.3s ease,
+            filter 0.35s ease;
+        cursor: pointer;
+    }
+
+    /* Hover biasa */
+    svg path:hover:not(.active-region) {
+        fill: #9ca3af;
+    }
+
+    /* Active / zoom */
+    .region.active-region {
+        transform: scale(1.9);
+        fill: #cb1a0b;
+        filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .25));
+    }
+
+    #map-container svg {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+
+    /* Navbar */
+    .navbar-hide {
+        transform: translateY(-120%);
+    }
+
+    .navbar-show {
+        transform: translateY(0);
+    }
+
+    #navbar {
+        position: relative;
+        transition: transform 0.45s cubic-bezier(.4, 0, .2, 1),
+            box-shadow 0.3s ease;
+    }
+
+    #navbar::before,
+    #navbar::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        width: 100%;
+        height: 10px;
+        background: linear-gradient(90deg, #071974, #2563eb, #071974);
+        opacity: 0.85;
+    }
+
+    #navbar::before {
+        top: 0;
+    }
+
+    #navbar::after {
+        bottom: 0;
+    }
+
+    /* Base anim */
+    .fade-slide {
+        opacity: 0;
+        transform: translateY(30px);
+        animation: fadeSlideUp 0.9s cubic-bezier(.4, 0, .2, 1) forwards;
+    }
+
+    /* Delay bertahap */
+    .fade-delay-1 {
+        animation-delay: 0.2s;
+    }
+
+    .fade-delay-2 {
+        animation-delay: 0.4s;
+    }
+
+    .fade-delay-3 {
+        animation-delay: 0.6s;
+    }
+
+    @keyframes fadeSlideUp {
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>

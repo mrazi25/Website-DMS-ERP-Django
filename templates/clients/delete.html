@@ -1,0 +1,52 @@
+{% extends "base/base.html" %}
+{% block title %}Delete Client | DMS{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-center align-items-center" style="min-height: calc(100vh - 120px);">
+
+    <div class="w-100" style="max-width: 520px;">
+
+        <!-- PAGE HEADER -->
+        <div class="mb-4 text-center">
+            <h4 class="fw-semibold text-danger mb-1">
+                Delete Client
+            </h4>
+            <p class="text-muted mb-0">
+                Tindakan ini tidak dapat dibatalkan
+            </p>
+        </div>
+
+        <!-- CONFIRMATION CARD -->
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+
+                <p class="mb-4">
+                    Anda yakin ingin menghapus klien berikut?
+                </p>
+
+                <div class="alert alert-warning d-flex align-items-center mb-4" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    <strong>{{ client.name }}</strong>
+                </div>
+
+                <form method="post" class="d-flex justify-content-end gap-2">
+                    {% csrf_token %}
+
+                    <a href="{% url 'client-list' %}" class="btn btn-outline-secondary btn-sm">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="btn btn-danger btn-sm">
+                        Delete
+                    </button>
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

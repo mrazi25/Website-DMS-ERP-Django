@@ -1,0 +1,142 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="dms">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Login | DMS</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Tailwind + DaisyUI -->
+    <link href="{% static 'css/dist/styles.css' %}" rel="stylesheet">
+</head>
+
+<body class="min-h-screen bg-base-200 flex items-center justify-center px-4">
+
+    <!-- Auth Container -->
+    <div
+        class="w-full max-w-5xl bg-base-100 rounded-3xl shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-2 min-h-[520px]">
+
+        <!-- LEFT: Branding / Illustration -->
+        <div class="hidden md:flex flex-col justify-between p-10 bg-dmsBlue text-primary-content">
+            <div>
+                <h2 class="text-3xl font-bold mb-4 leading-snug">
+                    DMS Dashboard
+                </h2>
+                <p class="text-sm opacity-90 max-w-sm">
+                    Sistem manajemen proyek, klien, quotation, dan invoice
+                    untuk operasional PT Dirga Makmur Sentosa.
+                </p>
+            </div>
+
+            <div class="flex justify-center items-center flex-1">
+                <img src="{% static 'img/dms-logo-background-removed.png' %}" alt="Dashboard Illustration"
+                    class="max-h-64 w-auto drop-shadow-lg" />
+            </div>
+
+            <p class="text-xs opacity-70">
+                © {{ now|date:"Y" }} PT Dirga Makmur Sentosa
+            </p>
+            
+        </div>
+
+        <!-- RIGHT: Login Form -->
+        <div class="flex items-center justify-center p-8 md:p-12">
+            <div class="w-full max-w-sm">
+
+                <div class="mb-8">
+                    <h1 class="text-2xl font-semibold text-neutral">
+                        Sign in
+                    </h1>
+                    <div class="w-10 h-1 bg-dmsRed rounded-full mt-2"></div>
+                    <p class="text-sm text-gray-500 mt-3">
+                        Masuk untuk melanjutkan ke dashboard
+                    </p>
+                </div>
+
+
+                {% if form.errors %}
+                <div class="mb-5 alert alert-error text-sm">
+                    Username atau password salah.
+                </div>
+                {% endif %}
+
+                <form method="post" class="space-y-5">
+                    {% csrf_token %}
+
+                    <div class="form-control">
+                        {{ form.username }}
+                    </div>
+
+                    <div class="form-control">
+                        {{ form.password }}
+                    </div>
+
+                    <button type="submit" class="btn w-full bg-dmsBlue text-white hover:opacity-90">
+                        Login
+                    </button>
+
+                </form>
+
+                <div class="divider text-xs text-gray-400">atau</div>
+                
+                <button type="button" onclick="openFaceModal()" class="btn btn-outline w-full border-dmsRed text-dmsRed
+                           hover:bg-dmsRed hover:text-white transition">
+                    Masuk dengan Scan Wajah (Beta)
+                </button>
+
+                <!-- FACE LOGIN MODAL -->
+                <dialog id="faceModal" class="modal">
+                    <div class="modal-box max-w-md">
+                
+                        <h3 class="font-bold text-lg text-neutral mb-2">
+                            Scan Wajah
+                        </h3>
+                
+                        <p class="text-sm text-gray-500 mb-4">
+                            Arahkan wajah Anda ke kamera.
+                            Fitur ini masih dalam tahap <span class="font-semibold text-dmsRed">Beta</span>.
+                        </p>
+                
+                        <!-- Camera Placeholder -->
+                        <div class="w-full h-64 bg-gray-100 rounded-xl
+                                    flex items-center justify-center
+                                    border border-dashed border-gray-300">
+                            <span class="text-gray-400 text-sm">
+                                Kamera belum aktif
+                            </span>
+                        </div>
+                
+                        <!-- Actions -->
+                        <div class="modal-action">
+                            <button class="btn btn-ghost" onclick="closeFaceModal()">
+                                Batal
+                            </button>
+                
+                            <button class="btn btn-primary" disabled>
+                                Scan Wajah
+                            </button>
+                        </div>
+                
+                    </div>
+                </dialog>
+
+            </div>
+        </div>
+
+    </div>
+
+</body>
+
+<script>
+    function openFaceModal() {
+        document.getElementById('faceModal').showModal();
+    }
+
+    function closeFaceModal() {
+        document.getElementById('faceModal').close();
+    }
+</script>
+
+
+</html>

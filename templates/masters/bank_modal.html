@@ -1,0 +1,45 @@
+<div class="modal fade" id="bankModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form id="bankForm">
+            {% csrf_token %}
+            <input type="hidden" id="bank_id">
+
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="bankModalTitle">Add Bank</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="mb-2">
+                        <label>Company</label>
+                        <select id="bank_company" class="form-select" required>
+                            {% for c in companies %}
+                            <option value="{{ c.id }}">{{ c.code }} - {{ c.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-2">
+                        <label>Bank Name</label>
+                        <input type="text" id="bank_name" class="form-control" required>
+                    </div>
+
+                    <div class="mb-2">
+                        <label>Account Number</label>
+                        <input type="text" id="bank_account_number" class="form-control" required>
+                    </div>
+
+                    <div class="mb-2">
+                        <label>Account Holder</label>
+                        <input type="text" id="bank_account_holder" class="form-control" required>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-primary" type="submit">Save</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

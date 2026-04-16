@@ -1,0 +1,356 @@
+{% extends "base/base.html" %}
+{% block title %}Master Data | DMS{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-start mb-4">
+    <div>
+        <h4 class="fw-semibold mb-1">Master Data</h4>
+        <p class="text-muted mb-0">
+            Kelola Company, Bank Account, dan Internal PIC
+        </p>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+
+        <!-- Tabs -->
+        <ul class="nav nav-tabs" role="tablist">
+            <li class="nav-item">
+                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#companyTab">
+                    Company
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#bankTab">
+                    Bank Account
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#picTab">
+                    Internal PIC
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content pt-3">
+
+            <!-- ================= COMPANY ================= -->
+            <div class="tab-pane fade show active" id="companyTab">
+                {% include "masters/company_table.html" %}
+            </div>
+
+            <!-- ================= BANK ================= -->
+            <div class="tab-pane fade" id="bankTab">
+                {% include "masters/bank_table.html" %}
+            </div>
+
+            <!-- ================= PIC ================= -->
+            <div class="tab-pane fade" id="picTab">
+                {% include "masters/pic_table.html" %}
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== "") {
+            const cookies = document.cookie.split(";");
+            for (let cookie of cookies) {
+                cookie = cookie.trim();
+                if (cookie.startsWith(name + "=")) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+</script>
+
+<script>
+    const companyModal = new bootstrap.Modal(document.getElementById("companyModal"));
+    let COMPANY_MODE = "create";
+
+    function openCompanyCreateModal() {
+        COMPANY_MODE = "create";
+        document.getElementById("companyModalTitle").innerText = "Add Company";
+        document.getElementById("companyForm").reset();
+        document.getElementById("company_id").value = "";
+        companyModal.show();
+    }
+
+    function openCompanyEditModal(id, code, name, phone, address) {
+        COMPANY_MODE = "edit";
+        document.getElementById("companyModalTitle").innerText = "Edit Company";
+
+        document.getElementById("company_id").value = id;
+        document.getElementById("company_code").value = code;
+        document.getElementById("company_name").value = name;
+        document.getElementById("company_phone").value = phone;
+        document.getElementById("company_address").value = address;
+
+        companyModal.show();
+    }
+
+    document.getElementById("companyForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+
+        const csrftoken = getCookie("csrftoken");
+        const formData = new FormData();
+
+        formData.append("code", company_code.value);
+        formData.append("name", company_name.value);
+        formData.append("phone", company_phone.value);
+        formData.append("address", company_address.value);
+
+        let url = "";
+        const companyId = document.getElementById("company_id").value;
+
+        if (COMPANY_MODE === "create") {
+            url = "{% url 'company-create' %}";
+        } else {
+            url = `/masters/company/${companyId}/update/`;
+        }
+
+        const response = await fetch(url, {
+            method: "POST",
+            headers: {
+                "X-CSRFToken": csrftoken
+            },
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (!data.success) {
+            alert("Validation error");
+            return;
+        }
+
+        companyModal.hide();
+        reloadCompanyTable()
+        // location.reload(); // 🔥 AUTO RELOAD
+    });
+
+    async function deleteCompany(id) {
+        if (!confirm("Delete this company?")) return;
+
+        const csrftoken = getCookie("csrftoken");
+
+        const response = await fetch(`/masters/company/${id}/delete/`, {
+            method: "POST",
+            headers: {
+                "X-CSRFToken": csrftoken
+            }
+        });
+
+        const data = await response.json();
+
+        // if (data.success) {
+        //     location.reload(); // 🔥 AUTO RELOAD
+        // }
+        reloadCompanyTable()
+    }
+
+    async function reloadCompanyTable() {
+            const response = await fetch("{% url 'company-table-partial' %}");
+            const html = await response.text();
+            document.getElementById("companyTableWrapper").innerHTML = html;
+        }
+
+</script>
+
+<script>
+    const bankModal = new bootstrap.Modal(document.getElementById("bankModal"));
+    let BANK_MODE = "create";
+
+    function openBankCreateModal() {
+        BANK_MODE = "create";
+        bankModalTitle.innerText = "Add Bank";
+        bankForm.reset();
+        bank_id.value = "";
+        bankModal.show();
+    }
+
+    function openBankEditModal(id, company, name, number, holder) {
+        BANK_MODE = "edit";
+        bankModalTitle.innerText = "Edit Bank";
+
+        bank_id.value = id;
+        bank_company.value = company;
+        bank_name.value = name;
+        bank_account_number.value = number;
+        bank_account_holder.value = holder;
+
+        bankModal.show();
+    }
+
+    document.getElementById("bankForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+
+        const csrftoken = getCookie("csrftoken");
+        const formData = new FormData();
+
+        formData.append("company", bank_company.value);
+        formData.append("bank_name", bank_name.value);
+        formData.append("account_number", bank_account_number.value);
+        formData.append("account_holder", bank_account_holder.value);
+
+        let url = "";
+        const id = bank_id.value;
+
+        if (BANK_MODE === "create") {
+            url = "{% url 'bank-create' %}";
+        } else {
+            url = `/masters/bank/${id}/update/`;
+        }
+
+        const response = await fetch(url, {
+            method: "POST",
+            headers: { "X-CSRFToken": csrftoken },
+            body: formData
+        });
+
+        const data = await response.json();
+        if (!data.success) return alert("Error");
+        reloadBankTable()
+        // location.reload(); // 🔥 AUTO RELOAD
+    });
+
+    async function deleteBank(id) {
+            if (!confirm("Delete this bank?")) return;
+
+            const csrftoken = getCookie("csrftoken");
+
+            const response = await fetch(`/masters/bank/${id}/delete/`, {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": csrftoken
+                }
+            });
+
+            const data = await response.json();
+            reloadBankTable()
+            // if (data.success) {
+            //     location.reload(); // 🔥 AUTO RELOAD
+            // }
+        }
+    
+    async function reloadBankTable() {
+            const response = await fetch("{% url 'bank-table-partial' %}");
+            const html = await response.text();
+            document.getElementById("bankTableWrapper").innerHTML = html;
+        }
+</script>
+
+<script>
+    const picModal = new bootstrap.Modal(document.getElementById("picModal"));
+    let PIC_MODE = "create";
+
+    function openPicCreateModal() {
+        PIC_MODE = "create";
+        picModalTitle.innerText = "Add PIC";
+        picForm.reset();
+        pic_id.value = "";
+        picModal.show();
+    }
+
+    function openPicEditModal(id, name, phone, email, position) {
+        PIC_MODE = "edit";
+        picModalTitle.innerText = "Edit PIC";
+
+        pic_id.value = id;
+        pic_name.value = name;
+        pic_phone.value = phone;
+        pic_email.value = email;
+        pic_position.value = position;
+
+        picModal.show();
+    }
+
+    document.getElementById("picForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+
+        const csrftoken = getCookie("csrftoken");
+        const formData = new FormData();
+
+        formData.append("name", pic_name.value);
+        formData.append("phone", pic_phone.value);
+        formData.append("email", pic_email.value);
+        formData.append("position", pic_position.value);
+
+        // === TANDA TANGAN ===
+        const signatureInput = document.getElementById("pic_signature");
+        if (signatureInput && signatureInput.files.length > 0) {
+            formData.append("signature_image", signatureInput.files[0]);
+        }
+
+        let url = "";
+        const id = pic_id.value;
+
+        if (PIC_MODE === "create") {
+            url = "{% url 'pic-create' %}";
+        } else {
+            url = `/masters/pic/${id}/update/`;
+        }
+
+        try {
+            const response = await fetch(url, {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": csrftoken
+                },
+                body: formData
+            });
+
+            const data = await response.json();
+            if (!data.success) {
+                alert(data.error || "Error");
+                return;
+            }
+            reloadPicTable()
+
+            // location.reload(); // reload agar tabel update
+        } catch (err) {
+            alert("Request failed");
+        }
+    });
+
+    async function deletePic(id) {
+            if (!confirm("Delete this PIC?")) return;
+
+            const csrftoken = getCookie("csrftoken");
+
+            const response = await fetch(`/masters/pic/${id}/delete/`, {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": csrftoken
+                }
+            });
+
+            const data = await response.json();
+            reloadPicTable()
+            // if (data.success) {
+            //     location.reload(); // 🔥 AUTO RELOAD
+            // }
+        }
+
+    async function reloadPicTable() {
+            const response = await fetch("{% url 'pic-table-partial' %}");
+            const html = await response.text();
+            document.getElementById("picTableWrapper").innerHTML = html;
+        }
+</script>
+
+
+
+{% endblock %}

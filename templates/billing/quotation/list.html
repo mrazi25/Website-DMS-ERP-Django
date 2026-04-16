@@ -1,0 +1,183 @@
+{% extends "base/base.html" %}
+{% block title %}Quotations | DMS{% endblock %}
+
+{% block content %}
+
+<!-- PAGE HEADER -->
+<div class="d-flex justify-content-between align-items-start mb-4">
+    <div>
+        <h4 class="fw-semibold mb-1">Quotations</h4>
+        <p class="text-muted mb-0">
+            Daftar seluruh penawaran harga ke klien
+        </p>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button id="sendSelectedBtn" target="_blank" class="btn btn-success btn-sm" disabled>
+            Send Selected
+        </button>
+
+        <a href="{% url 'quotation-type-select' %}" class="btn btn-danger btn-sm">
+            <i class="bi bi-plus-lg me-1"></i>
+            New Quotation
+        </a>
+    </div>
+</div>
+
+
+<!-- TABLE -->
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+
+                <thead class="table-light small text-uppercase">
+                    <tr>
+                        <th style="width:40px">
+                            <input type="checkbox" id="checkAll">
+                        </th>
+                        <th style="width:50px">#</th>
+                        <th>Quotation No</th>
+                        <th>Type</th>
+                        <th>Client</th>
+                        <th>Date</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th class="text-end" style="width:200px">Action</th>
+                    </tr>
+                </thead>
+
+
+                <tbody>
+                    {% for q in quotations %}
+                    <tr>
+                        <td>
+                            {% if q.can_send %}
+                            <input type="checkbox" class="quotation-check" value="{{ q.id }}" data-client="{{ q.client.id }}">
+                            {% endif %}
+                        </td>
+                
+                        <td class="text-muted">{{ forloop.counter }}</td>
+                
+                        <td class="fw-medium">{{ q.quotation_no }}</td>
+
+
+                        <!-- TYPE BADGE -->
+                        <td>
+                            {% if q.quotation_type == "ANEKA_PERBAIKAN" %}
+                            <span class="badge bg-primary-subtle text-primary border">
+                                Aneka Perbaikan
+                            </span>
+                            {% elif q.quotation_type == "REBRANDING_POLE" %}
+                            <span class="badge bg-info-subtle text-info border">
+                                Rebranding Pole
+                            </span>
+                            {% elif q.quotation_type == "REBRANDING_NEON" %}
+                            <span class="badge bg-warning-subtle text-warning border">
+                                Rebranding Neon
+                            </span>
+                            {% elif q.quotation_type == "REBRANDING_NEON_POLE" %}
+                            <span class="badge bg-success-subtle text-success border">
+                                Neon + Pole
+                            </span>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ q.client.name }}</td>
+
+                        <td>{{ q.date|date:"d M Y" }}</td>
+
+                        <td class="fw-medium">
+                            Rp{{ q.total_amount|floatformat:0 }}
+                        </td>
+
+                        <!-- STATUS -->
+                        <td>
+                            {% if q.status == "draft" %}
+                            <span class="badge bg-warning-subtle text-warning border">Draft</span>
+                            {% elif q.status == "sent" %}
+                            <span class="badge bg-info-subtle text-info border">Sent</span>
+                            {% elif q.status == "approved" %}
+                            <span class="badge bg-success-subtle text-success border">Approved</span>
+                            {% elif q.status == "rejected" %}
+                            <span class="badge bg-danger-subtle text-danger border">Rejected</span>
+                            {% endif %}
+                        </td>
+
+                        <!-- ACTION -->
+                        <td class="text-end">
+                            {% if q.quotation_type == "ANEKA_PERBAIKAN" %}
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'quotation-aneka-perbaikan-detail' q.id q.slug %}" class="btn btn-outline-secondary">
+                                    View
+                                </a>
+        
+                                <a href="{% url 'quotation-aneka-perbaikan-send' q.id q.slug %}" target="_blank" class="btn btn-outline-success">
+                                    Send
+                                </a>
+                        
+                                <a href="{% url 'quotation-aneka-perbaikan-delete' q.id q.slug %}" class="btn btn-outline-danger">
+                                    Delete
+                                </a>
+                                
+                            </div>
+                            {% else %}
+                            <span class="text-muted small">Coming soon</span>
+                            {% endif %}
+                        </td>
+
+
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-5">
+                            Belum ada quotation
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+    </div>
+</div>
+<script>
+    const checkAll = document.getElementById("checkAll");
+    const checks = document.querySelectorAll(".quotation-check");
+    const sendBtn = document.getElementById("sendSelectedBtn");
+
+    function toggleSendBtn() {
+        const selected = [...checks].filter(c => c.checked);
+        sendBtn.disabled = selected.length === 0;
+    }
+
+    checkAll?.addEventListener("change", () => {
+        checks.forEach(c => c.checked = checkAll.checked);
+        toggleSendBtn();
+    });
+
+    checks.forEach(c => {
+        c.addEventListener("change", toggleSendBtn);
+    });
+
+    sendBtn.addEventListener("click", () => {
+        const selected = [...checks].filter(c => c.checked);
+
+        if (!selected.length) return;
+
+        // VALIDASI: client harus sama
+        const clientId = selected[0].dataset.client;
+        if (selected.some(c => c.dataset.client !== clientId)) {
+            alert("Semua quotation harus dari client yang sama.");
+            return;
+        }
+
+        const ids = selected.map(c => c.value).join(",");
+        url = `/billing/quotations/send-bulk/?ids=${ids}`;
+
+        window.open(url, "_blank");
+    });
+</script>
+
+{% endblock %}

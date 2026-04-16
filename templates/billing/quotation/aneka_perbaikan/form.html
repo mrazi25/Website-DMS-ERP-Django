@@ -1,0 +1,689 @@
+{% extends "base/base.html" %}
+{% block title %}{{ title }} | DMS{% endblock %}
+
+{% block content %}
+<style>
+    .component-item{
+        transition: all .2s ease;
+    }
+
+    .component-item:hover{
+        transform: translateY(-2px);
+        box-shadow: 0 6px 14px rgba(0,0,0,.08);
+    }
+
+    .component-remove-btn{
+        position:absolute;
+        top:10px;
+        right:10px;
+        z-index:10;
+    }
+
+    .image-hover-wrapper{
+        position:relative;
+    }
+
+    .image-remove-btn{
+        position:absolute;
+        top:5px;
+        right:5px;
+        padding:2px 6px;
+        font-size:12px;
+    }
+
+    .preview-img-hover{
+        position:absolute;
+        top:-10px;
+        left:105%;
+        width:180px;
+        max-height:180px;
+        object-fit:cover;
+
+        border-radius:6px;
+        border:1px solid #ddd;
+        background:white;
+        padding:4px;
+
+        opacity:0;
+        pointer-events:none;
+        transition:opacity .2s;
+    }
+
+    .image-hover-wrapper.has-image:hover .preview-img-hover{
+        opacity:1;
+    }
+
+    .component-item input,
+    .component-item textarea,
+    .component-item select{
+        font-size: 14px;
+    }
+
+    .subtotal-field{
+        border: 0;
+    }
+    .card-header{
+        font-size:14px;
+    }
+
+    .form-label{
+        margin-bottom:4px;
+    }
+    input[name$="harga"],
+    .subtotal-field{
+        text-align:right;
+        font-variant-numeric: tabular-nums;
+    }
+    input[name$="-DELETE"]{
+        display:none;
+    }
+</style>
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-xl-8 col-lg-9 col-md-11">
+
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <!-- ================= HEADER ================= -->
+                <div class="mb-4">
+                
+                    <!-- Back Button -->
+                    <button type="button" onclick="history.back()" class="btn btn-outline-secondary btn-sm mb-3">
+                        ← Back
+                    </button>
+                
+                    <!-- Title -->
+                    <div>
+                        <h4 class="fw-semibold mb-1">{{ title }}</h4>
+                        <p class="text-muted mb-0">
+                            Penawaran Aneka Perbaikan
+                        </p>
+                    </div>
+                
+                    <hr class="mt-3">
+                
+                </div>
+
+                <!-- ================= QUOTATION INFO ================= -->
+                <div class="card shadow-sm border-0 mb-4">
+                
+                    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                        <span class="fw-semibold">
+                            Informasi Umum
+                        </span>
+                
+                        <span class="badge bg-secondary">
+                            Draft
+                        </span>
+                    </div>
+                
+                    <div class="card-body">
+                
+                        <div class="row g-4">
+                
+                            <!-- LEFT COLUMN -->
+                            <div class="col-lg-6">
+                
+                                <div class="mb-3">
+                                    <label class="form-label small text-muted">
+                                        Client
+                                    </label>
+                                    {{ form.client }}
+                                </div>
+                
+                                <div class="mb-3">
+                                    <label class="form-label small text-muted">
+                                        Company
+                                    </label>
+                                    {{ form.company }}
+                                </div>
+                
+                                <div class="mb-3">
+                                    <label class="form-label small text-muted">
+                                        Bank Account
+                                    </label>
+                                    {{ form.bank_account }}
+                                </div>
+                
+                                <div class="mb-3">
+                                    <label class="form-label small text-muted">
+                                        PIC
+                                    </label>
+                                    {{ form.internal_pic }}
+                                </div>
+                
+                            </div>
+                
+                
+                            <!-- RIGHT COLUMN -->
+                            <div class="col-lg-6">
+                
+                                <div class="mb-3">
+                                    <label class="form-label small text-muted">
+                                        Date
+                                    </label>
+                                    {{ form.date }}
+                                </div>
+                
+                                <div class="mb-3">
+                                    <label class="form-label small text-muted">
+                                        Description
+                                    </label>
+                                    {{ form.description }}
+                                </div>
+                
+                                <div class="mb-3">
+                                    <label class="form-label small text-muted">
+                                        Notes
+                                    </label>
+                                    {{ form.notes }}
+                                </div>
+                
+                            </div>
+                
+                        </div>
+                
+                    </div>
+                
+                </div>
+
+                <!-- ================= COMPONENTS ================= -->
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                        <span class="fw-semibold">
+                            Komponen Perbaikan
+                        </span>
+                        <button type="button"
+                                id="add-component"
+                                class="btn btn-sm btn-outline-danger">
+                            + Tambah Komponen
+                        </button>
+                    </div>
+
+                    <div class="card-body">
+                        {{ formset.management_form }}
+
+                        <div id="components-wrapper" class="row g-3">
+                            {% for form in formset %}
+                            <div class="col-12 component-card">
+                                <div class="card border-0 shadow-sm component-item position-relative">
+                            
+                                    <!-- HAPUS COMPONENT -->
+                                    <button type="button" class="btn-close remove-component component-remove-btn" aria-label="Remove">
+                                    </button>
+                            
+                                    <div class="card-body">
+                            
+                                        {{ form.id }}
+                            
+                                        <!-- ROW 1 -->
+                                        <div class="row g-3 align-items-end">
+                            
+                                            <div class="col-md-4">
+                                                <label class="form-label small text-muted">
+                                                    Nama Toko
+                                                </label>
+                                                {{ form.nama_toko }}
+                                            </div>
+                                            
+                                            <div class="col-md-1">
+                                                <label class="form-label small text-muted">
+                                                    Qty
+                                                </label>
+                                                {{ form.kuantitas }}
+                                            </div>
+                                            
+                                            <div class="col-md-3">
+                                                <label class="form-label small text-muted">
+                                                    Harga
+                                                </label>
+                                                {{ form.harga }}
+                                            </div>
+                                            
+                                            <div class="col-md-3">
+                                                <label class="form-label small text-muted">
+                                                    Subtotal
+                                                </label>
+                                                <input type="text" class="form-control subtotal-field fw-semibold text-danger bg-light" value="Rp 0" readonly>
+                                            </div>
+                            
+                                        </div>
+                            
+                            
+                                        <!-- ROW 2 -->
+                                        <div class="row g-3 mt-2">
+                            
+                                            <div class="col-md-8">
+                                                <label class="form-label small text-muted">
+                                                    Deskripsi Pekerjaan
+                                                </label>
+                                                {{ form.deskripsi_pekerjaan }}
+                                            </div>
+                            
+                                            <div class="col-md-4">
+                            
+                                                <label class="form-label small text-muted">
+                                                    Gambar (Opsional)
+                                                </label>
+                            
+                                                <div class="image-hover-wrapper">
+                            
+                                                    {{ form.gambar }}
+                            
+                                                    <!-- preview -->
+                                                    <img class="preview-img-hover">
+                            
+                                                    <!-- tombol hapus gambar -->
+                                                    <button type="button" class="btn btn-sm btn-danger image-remove-btn d-none">
+                                                        ✕
+                                                    </button>
+                            
+                                                </div>
+                            
+                                            </div>
+                            
+                                        </div>
+                            
+                                        {{ form.DELETE }}
+                            
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- ================= TOTAL ================= -->
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-body d-flex justify-content-end">
+                        <div class="text-end">
+                            <small class="text-muted d-block">Total</small>
+                            <div id="grand-total" class="fs-4 fw-semibold text-danger">
+                                Rp 0
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-end mb-5">
+                    <button type="submit" class="btn btn-danger px-4">
+                        {% if is_update %}Update Quotation{% else %}Save Quotation{% endif %}
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<!-- ================= EMPTY FORM TEMPLATE ================= -->
+<div id="empty-form" class="d-none">
+
+    <div class="col-12 component-card">
+        <div class="card border-0 shadow-sm component-item position-relative">
+
+            <!-- tombol hapus card -->
+            <button type="button" class="btn-close remove-component component-remove-btn" aria-label="Remove">
+            </button>
+
+            <div class="card-body">
+
+                {{ formset.empty_form.id }}
+
+                <!-- ROW 1 -->
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-md-4">
+                        <label class="form-label small text-muted">
+                            Nama Toko
+                        </label>
+                        {{ formset.empty_form.nama_toko }}
+                    </div>
+
+                    <div class="col-md-1">
+                        <label class="form-label small text-muted">
+                            Qty
+                        </label>
+                        {{ formset.empty_form.kuantitas }}
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label small text-muted">
+                            Harga
+                        </label>
+                        {{ formset.empty_form.harga }}
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label small text-muted">
+                            Subtotal
+                        </label>
+                        <input type="text" class="form-control subtotal-field fw-semibold text-danger bg-light"
+                            value="Rp 0" readonly>
+                    </div>
+
+                </div>
+
+
+                <!-- ROW 2 -->
+                <div class="row g-3 mt-2">
+
+                    <div class="col-md-8">
+                        <label class="form-label small text-muted">
+                            Deskripsi Pekerjaan
+                        </label>
+                        {{ formset.empty_form.deskripsi_pekerjaan }}
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <label class="form-label small text-muted">
+                            Gambar (Opsional)
+                        </label>
+
+                        <div class="image-hover-wrapper">
+
+                            {{ formset.empty_form.gambar }}
+
+                            <img class="preview-img-hover">
+
+                            <button type="button" class="btn btn-sm btn-danger image-remove-btn d-none">
+                                ✕
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                {{ formset.empty_form.DELETE.as_hidden }}
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- ================= GLOBAL UTILITIES ================= -->
+<script>
+    /*
+    |--------------------------------------------------------------------------
+    | Utility: Format Rupiah
+    |--------------------------------------------------------------------------
+    */
+        function rupiah(num) {
+            return "Rp " + Number(num).toLocaleString("id-ID");
+        }
+
+        function formatRupiahInput(value) {
+            return Number(value).toLocaleString("id-ID");
+        }
+
+        function parseRupiah(value) {
+
+            if (!value) return 0;
+
+            return parseFloat(
+                value
+                    .replace(/\./g, "")
+                    .replace(",", ".")
+            ) || 0;
+
+        }
+    
+</script>
+
+
+<!-- ================= COMPONENT FORMSET ================= -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        /*
+        |--------------------------------------------------------------------------
+        | DOM REFERENCES
+        |--------------------------------------------------------------------------
+        */
+
+        const wrapper = document.getElementById("components-wrapper");
+        const addBtn = document.getElementById("add-component");
+        const totalForms = document.querySelector('[name$="TOTAL_FORMS"]');
+        const emptyForm = document.getElementById("empty-form").innerHTML;
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | CALCULATE SUBTOTAL + GRAND TOTAL
+        |--------------------------------------------------------------------------
+        */
+
+        function calculateTotal() {
+
+            let grandTotal = 0;
+
+            const cards = wrapper.querySelectorAll(".component-card");
+
+            cards.forEach(card => {
+
+                // skip card yang sudah dihapus
+                if (card.classList.contains("d-none")) return;
+
+                const hargaInput = card.querySelector('[name$="harga"]');
+                const qtyInput = card.querySelector('[name$="kuantitas"]');
+                const subtotalField = card.querySelector(".subtotal-field");
+
+                const harga = parseRupiah(hargaInput?.value);
+
+                const qty = parseFloat(qtyInput?.value) || 0;
+
+                const subtotal = harga * qty;
+
+                if (subtotalField) {
+                    subtotalField.value = rupiah(subtotal);
+                }
+
+                grandTotal += subtotal;
+
+            });
+
+            document.getElementById("grand-total").textContent = rupiah(grandTotal);
+
+        }
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | ADD NEW COMPONENT (Django Formset)
+        |--------------------------------------------------------------------------
+        */
+
+        addBtn.addEventListener("click", function () {
+
+            const index = totalForms.value;
+
+            const html = emptyForm.replace(/__prefix__/g, index);
+
+            wrapper.insertAdjacentHTML("beforeend", html);
+
+            totalForms.value = Number(index) + 1;
+
+        });
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | AUTO RECALCULATE WHEN INPUT CHANGES
+        |--------------------------------------------------------------------------
+        */
+
+        wrapper.addEventListener("input", function (e) {
+
+            if (
+                e.target.name?.endsWith("harga") ||
+                e.target.name?.endsWith("kuantitas")
+            ) {
+                calculateTotal();
+            }
+
+        });
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | REMOVE COMPONENT (SOFT DELETE FOR DJANGO)
+        |--------------------------------------------------------------------------
+        */
+
+        wrapper.addEventListener("click", function (e) {
+
+            if (e.target.closest(".remove-component")) {
+
+                const card = e.target.closest(".component-card");
+
+                const deleteInput = card.querySelector("input[name$='-DELETE']");
+
+                if (deleteInput) {
+                    deleteInput.checked = true;
+                }
+
+                card.classList.add("d-none");
+
+                calculateTotal();
+
+            }
+
+        });
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | IMAGE PREVIEW (HOVER)
+        |--------------------------------------------------------------------------
+        */
+
+        wrapper.addEventListener("change", function (e) {
+
+            if (e.target.type === "file") {
+
+                const imageWrapper = e.target.closest(".image-hover-wrapper");
+                const preview = imageWrapper.querySelector(".preview-img-hover");
+                const removeBtn = imageWrapper.querySelector(".image-remove-btn");
+
+                const file = e.target.files[0];
+
+                if (file) {
+
+                    preview.src = URL.createObjectURL(file);
+
+                    imageWrapper.classList.add("has-image");
+
+                    removeBtn.classList.remove("d-none");
+
+                }
+
+            }
+
+        });
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | REMOVE IMAGE BUTTON
+        |--------------------------------------------------------------------------
+        */
+
+        wrapper.addEventListener("click", function (e) {
+
+            if (e.target.classList.contains("image-remove-btn")) {
+
+                const imageWrapper = e.target.closest(".image-hover-wrapper");
+                const input = imageWrapper.querySelector("input[type='file']");
+                const preview = imageWrapper.querySelector(".preview-img-hover");
+
+                input.value = "";
+
+                preview.removeAttribute("src");
+
+                imageWrapper.classList.remove("has-image");
+
+                e.target.classList.add("d-none");
+
+            }
+
+        });
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | INITIAL CALCULATION ON PAGE LOAD
+        |--------------------------------------------------------------------------
+        */
+
+        calculateTotal();
+
+    });
+</script>
+
+
+<!-- ================= PRICE INPUT BEHAVIOR ================= -->
+<script>
+
+    /*
+    |--------------------------------------------------------------------------
+    | REMOVE DOT BEFORE SUBMIT (FOR DJANGO SAVE)
+    |--------------------------------------------------------------------------
+    */
+
+    document.querySelector("form").addEventListener("submit", function () {
+
+            document.querySelectorAll(".harga-input").forEach(input => {
+
+                const numeric = parseRupiah(input.value);
+
+                input.value = numeric;
+
+            });
+
+        });
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | ARROW KEY PRICE CONTROL
+    | ArrowUp   = +1000
+    | Shift     = +10000
+    | Ctrl/Cmd  = +100000
+    |--------------------------------------------------------------------------
+    */
+
+    document.addEventListener("keydown", function (e) {
+
+        if (!e.target.classList.contains("harga-input")) return;
+
+        let value = parseInt(e.target.value.replace(/\D/g, "")) || 0;
+
+        let step = 1000;
+
+        if (e.shiftKey) step = 10000;
+        if (e.ctrlKey || e.metaKey) step = 100000;
+
+        if (e.key === "ArrowUp") {
+            e.preventDefault();
+            value += step;
+        }
+
+        if (e.key === "ArrowDown") {
+            e.preventDefault();
+            value = Math.max(0, value - step);
+        }
+
+        e.target.value = formatRupiahInput(value);
+
+    });
+</script>
+
+{% endblock %}
+  

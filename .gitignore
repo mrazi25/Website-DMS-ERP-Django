@@ -1,0 +1,35 @@
+venv/
+.env
+__pycache__/
+*.pyc
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual env
+venv/
+env/
+
+# Django
+db.sqlite3
+media/
+staticfiles/
+
+# Environment
+.env
+
+# Mac
+.DS_Store
+
+# Logs
+*.log
+
+# VSCode
+.vscode/
+
+# migrations (optional)
+# */migrations/*.py
+# */migrations/*.pyc
