@@ -270,6 +270,6 @@ Developed for internal business workflow automation.
 
 ## 📜 License
 
-Private / Internal Use (adjust sesuai kebutuhan)
+Private
 
 ---
